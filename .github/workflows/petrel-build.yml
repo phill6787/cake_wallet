@@ -1,0 +1,199 @@
+name: Petrel Test Build (BTC + ETH)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [petrel-support]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: petrel-build-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      STORE_PASS: test@cake_wallet
+      KEY_PASS: test@cake_wallet
+      BRANCH_NAME: petrel-support
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
+
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Ensure Android NDK 28
+        run: |
+          yes | sdkmanager "ndk;28.2.13676358" || true
+          cd "$ANDROID_SDK_ROOT/ndk" 2>/dev/null && ln -sfn 28.2.13676358 25.1.8937393 || true
+
+      - name: Authenticate git for GitHub clones
+        run: |
+          git config --global --unset-all credential.helper || true
+          git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
+
+      - name: Patch git sources
+        run: ./scripts/patch_git_sources.sh
+
+      - name: Generate pubspec (minimal coins: bitcoin + ethereum + polygon)
+        run: |
+          cp pubspec_description.yaml pubspec.yaml
+          dart run tool/generate_pubspec.dart
+          dart run tool/configure.dart --bitcoin --ethereum --polygon
+
+      - name: App config (properties, icons, manifest)
+        run: |
+          cd scripts/android
+          source ./app_env.sh cakewallet
+          export APP_ANDROID_TYPE=cakewallet
+          ./app_properties.sh
+          ./app_icon.sh
+          ./manifest.sh true
+          ./inject_app_details.sh
+          cd ../..
+
+      - name: Generate secrets stubs
+        run: |
+          mkdir -p cw_bitcoin/lib cw_evm/lib cw_solana/lib cw_nano/lib cw_tron/lib cw_core/lib
+          cat > cw_bitcoin/lib/.secrets.g.dart <<'EOF'
+          const breezApiKey = "";
+          EOF
+          cat > cw_evm/lib/.secrets.g.dart <<'EOF'
+          const polygonScanApiKey = "";
+          const etherScanApiKey = "";
+          const moralisApiKey = "";
+          const nowNodesApiKey = "";
+          const blinkApiKey = "";
+          const alchemyApiKey = "";
+          EOF
+          cat > cw_solana/lib/.secrets.g.dart <<'EOF'
+          const ankrApiKey = "";
+          const chainStackApiKey = "";
+          const moralisApiKey = "";
+          EOF
+          cat > cw_nano/lib/.secrets.g.dart <<'EOF'
+          const nano2ApiKey = "";
+          const nanoNowNodesApiKey = "";
+          EOF
+          cat > cw_tron/lib/.secrets.g.dart <<'EOF'
+          const tronGridApiKey = "";
+          const tronNowNodesApiKey = "";
+          EOF
+          touch cw_core/lib/.secrets.g.dart
+          cat > lib/.secrets.g.dart <<'EOF'
+          const CSRFToken = "";
+          const ankrApiKey = "";
+          const anonPayReferralCode = "";
+          const anypayToken = "";
+          const authorization = "";
+          const backupKeychainSalt = "";
+          const backupSalt = "";
+          const blinkApiKey = "";
+          const breezApiKey = "";
+          const cakePayApiKey = "";
+          const chainStackApiKey = "";
+          const chainflipAffiliateFee = "";
+          const chainflipApiKey = "";
+          const changeNowCakeWalletApiKey = "";
+          const changeNowMoneroApiKey = "";
+          const chatwootWebsiteToken = "";
+          const etherScanApiKey = "";
+          const exchangeHelperApiKey = "";
+          const exolixCakeWalletApiKey = "";
+          const exolixMoneroApiKey = "";
+          const fiatApiKey = "";
+          const flashnetClientKey = "";
+          const jupiterApiKey = "";
+          const jupiterReferralAccount = "";
+          const jupiterReferralFeeBps = "";
+          const kryptonimApiKey = "";
+          const meldTestApiKey = "";
+          const meldTestPublicKey = "";
+          const moonPayApiKey = "";
+          const moonPaySandboxApiKey = "";
+          const moralisApiKey = "";
+          const nanoNowNodesApiKey = "";
+          const nearIntentsAppFee = "";
+          const nearIntentsAppFeeRecipient = "";
+          const nearIntentsBearerToken = "";
+          const nowNodesApiKey = "";
+          const onramperApiKey = "";
+          const robinhoodApplicationId = "";
+          const stealthExAdditionalFeePercent = "";
+          const stealthExBearerToken = "";
+          const swapTradeExchangeMarkup = "";
+          const swapsXyzApiKey = "";
+          const testCakePayApiKey = "";
+          const trocadorApiKey = "";
+          const trocadorExchangeMarkup = "";
+          const trocadorMoneroApiKey = "";
+          const tronGridApiKey = "";
+          const tronNowNodesApiKey = "";
+          const twitterBearerToken = "";
+          const walletConnectProjectId = "";
+          const walletGroupSalt = "";
+          const walletSalt = "";
+          const whyNotAffiliateId = "";
+          const whyNotBearerToken = "";
+          const wyreAccountId = "";
+          const wyreApiKey = "";
+          const wyreSecretKey = "";
+          EOF
+
+      - name: Generate dev keystore
+        run: ./scripts/android/generate_dev_keystore.sh android/app/key.jks
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build generated code
+        run: ./model_generator.sh -j 8
+
+      - name: Generate key properties
+        run: dart run tool/generate_android_key_properties.dart keyAlias=testKey storeFile=key.jks storePassword=$STORE_PASS keyPassword=$KEY_PASS
+
+      - name: Generate localization
+        run: dart run tool/generate_localization.dart
+
+      - name: Compile graphics
+        run: ./compile_graphics.sh
+
+      - name: Rename app
+        run: |
+          echo -e "id=com.cakewallet.test_petrel\nname=Petrel Test" > android/app.properties
+
+      - name: Build APK
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/28.2.13676358"
+          export ANDROID_NDK="$ANDROID_NDK_HOME"
+          flutter build apk --dart-define=hasDevOptions=true \
+            --dart-define=CI_COMMIT="$(git rev-parse HEAD)" \
+            --dart-define=CI_BRANCH="$BRANCH_NAME" \
+            --release --split-per-abi
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: cake-petrel-apks
+          path: |
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-release.apk
+          if-no-files-found: error
