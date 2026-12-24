@@ -56,7 +56,6 @@ jobs:
 
       - name: Prepare path dependencies
         run: |
-          ./scripts/create_overrides.sh || true
           ./scripts/prepare_torch.sh
           ./scripts/prepare_reown.sh
 
