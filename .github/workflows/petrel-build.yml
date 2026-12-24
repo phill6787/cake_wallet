@@ -54,6 +54,12 @@ jobs:
       - name: Patch git sources
         run: ./scripts/patch_git_sources.sh
 
+      - name: Prepare path dependencies
+        run: |
+          ./scripts/create_overrides.sh || true
+          ./scripts/prepare_torch.sh
+          ./scripts/prepare_reown.sh
+
       - name: "Generate pubspec (minimal coins - bitcoin + ethereum + polygon)"
         run: |
           cp pubspec_description.yaml pubspec.yaml
@@ -99,71 +105,15 @@ jobs:
           const tronNowNodesApiKey = "";
           EOF
           touch cw_core/lib/.secrets.g.dart
-          cat > lib/.secrets.g.dart <<'EOF'
-          const CSRFToken = "";
-          const ankrApiKey = "";
-          const anonPayReferralCode = "";
-          const anypayToken = "";
-          const authorization = "";
-          const backupKeychainSalt = "";
-          const backupSalt = "";
-          const blinkApiKey = "";
-          const breezApiKey = "";
-          const cakePayApiKey = "";
-          const chainStackApiKey = "";
-          const chainflipAffiliateFee = "";
-          const chainflipApiKey = "";
-          const changeNowCakeWalletApiKey = "";
-          const changeNowMoneroApiKey = "";
-          const chatwootWebsiteToken = "";
-          const etherScanApiKey = "";
-          const exchangeHelperApiKey = "";
-          const exolixCakeWalletApiKey = "";
-          const exolixMoneroApiKey = "";
-          const fiatApiKey = "";
-          const flashnetClientKey = "";
-          const jupiterApiKey = "";
-          const jupiterReferralAccount = "";
-          const jupiterReferralFeeBps = "";
-          const kryptonimApiKey = "";
-          const meldTestApiKey = "";
-          const meldTestPublicKey = "";
-          const moonPayApiKey = "";
-          const moonPaySandboxApiKey = "";
-          const moralisApiKey = "";
-          const nanoNowNodesApiKey = "";
-          const nearIntentsAppFee = "";
-          const nearIntentsAppFeeRecipient = "";
-          const nearIntentsBearerToken = "";
-          const nowNodesApiKey = "";
-          const onramperApiKey = "";
-          const robinhoodApplicationId = "";
-          const stealthExAdditionalFeePercent = "";
-          const stealthExBearerToken = "";
-          const swapTradeExchangeMarkup = "";
-          const swapsXyzApiKey = "";
-          const testCakePayApiKey = "";
-          const trocadorApiKey = "";
-          const trocadorExchangeMarkup = "";
-          const trocadorMoneroApiKey = "";
-          const tronGridApiKey = "";
-          const tronNowNodesApiKey = "";
-          const twitterBearerToken = "";
-          const walletConnectProjectId = "";
-          const walletGroupSalt = "";
-          const walletSalt = "";
-          const whyNotAffiliateId = "";
-          const whyNotBearerToken = "";
-          const wyreAccountId = "";
-          const wyreApiKey = "";
-          const wyreSecretKey = "";
-          EOF
 
       - name: Generate dev keystore
         run: ./scripts/android/generate_dev_keystore.sh android/app/key.jks
 
       - name: Install Flutter dependencies
         run: flutter pub get
+
+      - name: Generate secrets file
+        run: dart run tool/generate_new_secrets.dart
 
       - name: Build generated code
         run: ./model_generator.sh -j 8
