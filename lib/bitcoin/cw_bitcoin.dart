@@ -487,6 +487,13 @@ class CWBitcoin extends Bitcoin {
   @override
   Future<void> setHardwareWalletService(WalletBase wallet, HardwareWalletService service) async {
     (wallet as ElectrumWallet).hardwareWalletService = service;
+
+    if (service is BitcoinPetrelService) {
+      final derivationPath = (await wallet.walletInfo.getDerivationInfo()).derivationPath;
+      if (derivationPath != null) {
+        service.setAccountDerivationPath(derivationPath);
+      }
+    }
   }
 
   @override
@@ -508,6 +515,15 @@ class CWBitcoin extends Bitcoin {
       trezor.TrezorConnect? connect, trezor.TrezorClient? client, bool isBitcoin) {
     if (isBitcoin) return BitcoinTrezorService(client!);
     return LitecoinTrezorService(connect!);
+  }
+
+  @override
+  HardwareWalletService getPetrelHardwareWalletService(
+      petrel.PetrelClient client, bool isBitcoin) {
+    if (!isBitcoin) {
+      throw UnsupportedError('Petrel firmware only supports Bitcoin (not Litecoin)');
+    }
+    return BitcoinPetrelService(client);
   }
 
   @override

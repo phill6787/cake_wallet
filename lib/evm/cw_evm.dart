@@ -333,6 +333,8 @@ class CWEVM extends EVM {
       (privateKey as EvmBitboxCredentials).setBitbox(service.manager, derivationPath);
     } else if (service is EVMChainTrezorService) {
       (privateKey as EvmTrezorCredentials).setTrezorConnect(service.connect, derivationPath);
+    } else if (service is EVMChainPetrelService) {
+      (privateKey as EvmPetrelCredentials).setPetrel(service.client, derivationPath);
     }
   }
 
@@ -347,6 +349,10 @@ class CWEVM extends EVM {
   @override
   HardwareWalletService getTrezorHardwareWalletService(trezor.TrezorConnect connect) =>
       EVMChainTrezorService(connect);
+
+  @override
+  HardwareWalletService getPetrelHardwareWalletService(petrel.PetrelClient client) =>
+      EVMChainPetrelService(client);
 
   @override
   List<Erc20Token> getDefaultTokensByChainId(int chainId) =>

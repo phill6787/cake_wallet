@@ -237,6 +237,8 @@ class HardwareWalletTypeAdapter extends TypeAdapter<newWi.HardwareWalletType> {
         return newWi.HardwareWalletType.keystone;
       case 6:
         return newWi.HardwareWalletType.trezor;
+      case 7:
+        return newWi.HardwareWalletType.petrel;
       default:
         return newWi.HardwareWalletType.ledger;
     }
@@ -265,6 +267,9 @@ class HardwareWalletTypeAdapter extends TypeAdapter<newWi.HardwareWalletType> {
         break;
       case newWi.HardwareWalletType.trezor:
         writer.writeByte(6);
+        break;
+      case newWi.HardwareWalletType.petrel:
+        writer.writeByte(7);
         break;
     }
   }

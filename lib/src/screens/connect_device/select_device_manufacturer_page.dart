@@ -65,6 +65,16 @@ class SelectDeviceManufacturerPage extends BasePage {
             tag: Platform.isIOS ? S.current.new_tag : null,
           ),
         ],
+        if (Platform.isAndroid && !isMoneroOnly)
+          _DeviceManufacturer(
+            image: CakeImageWidget(
+              imageUrl: "assets/images/hardware_wallet/petrel_man.svg",
+              height: 25,
+              colorFilter: _colorFilter,
+            ),
+            hardwareWalletType: HardwareWalletType.petrel,
+            tag: S.current.new_tag,
+          ),
         _DeviceManufacturer(
           image: CakeImageWidget(
             imageUrl: "assets/images/hardware_wallet/cupcake_man.svg",

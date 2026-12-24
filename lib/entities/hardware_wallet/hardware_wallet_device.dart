@@ -58,6 +58,34 @@ class TrezorHardwareWalletDevice extends HardwareWalletDevice {
   HardwareWalletConnectionType get connectionType => device.connectionType.toGeneric();
 }
 
+/// A Petrel device discovered via BLE scan or USB enumeration.
+/// [nativeId] is the BLE MAC address or USB deviceId (as string).
+class PetrelHardwareWalletDevice extends HardwareWalletDevice {
+  PetrelHardwareWalletDevice({
+    required this.deviceName,
+    required this.nativeId,
+    required this.rssi,
+    required this.isUsb,
+    this.hasUsbPermission = true,
+  });
+
+  final String deviceName;
+  final String nativeId;
+  final int rssi;
+  final bool isUsb;
+  final bool hasUsbPermission;
+
+  @override
+  String get name => deviceName;
+
+  @override
+  HardwareWalletDeviceType get type => HardwareWalletDeviceType.petrel;
+
+  @override
+  HardwareWalletConnectionType get connectionType =>
+      isUsb ? HardwareWalletConnectionType.usb : HardwareWalletConnectionType.ble;
+}
+
 enum HardwareWalletDeviceType {
   ledgerBlue,
   ledgerNanoS,
@@ -72,7 +100,8 @@ enum HardwareWalletDeviceType {
   trezorModelT,
   trezorSafe3,
   trezorSafe5,
-  trezorSafe7;
+  trezorSafe7,
+  petrel;
 }
 
 enum HardwareWalletConnectionType {

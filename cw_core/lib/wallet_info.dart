@@ -44,7 +44,8 @@ enum HardwareWalletType {
   coldcard,
   seedsigner,
   keystone,
-  trezor;
+  trezor,
+  petrel;
 
   String get label {
     switch (this) {
@@ -62,6 +63,8 @@ enum HardwareWalletType {
         return "SeedSigner";
       case HardwareWalletType.keystone:
         return "Keystone";
+      case HardwareWalletType.petrel:
+        return "Petrel";
     }
   }
 }
@@ -768,7 +771,8 @@ class WalletInfo {
   bool get isHardwareWallet => [
         HardwareWalletType.bitbox,
         HardwareWalletType.ledger,
-        HardwareWalletType.trezor
+        HardwareWalletType.trezor,
+        HardwareWalletType.petrel
       ].contains(hardwareWalletType);
 
   DateTime get date => DateTime.fromMillisecondsSinceEpoch(timestamp);

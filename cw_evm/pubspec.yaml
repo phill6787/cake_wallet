@@ -33,6 +33,8 @@ dependencies:
     git:
       url: https://github.com/cake-tech/trezor_connect
       ref: d1242cea90f84b00200e7bcab914a5af750e23fb
+  petrel_flutter:
+    path: ../petrel_flutter
 
 dependency_overrides:
   web3dart:

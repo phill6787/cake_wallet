@@ -134,6 +134,8 @@ class _HardwareWalletProceedOnDeviceSheetState extends State<SyncKeyImagesSheet>
         return "assets/new-ui/hardware_wallets/device_ledger_nano_x.svg";
       case HardwareWalletType.trezor:
         return "assets/new-ui/hardware_wallets/device_trezor_safe_7.svg";
+      case HardwareWalletType.petrel:
+        return "assets/new-ui/hardware_wallets/device_petrel.svg";
       case HardwareWalletType.cupcake:
         return "assets/images/cupcake.svg";
       case HardwareWalletType.coldcard:

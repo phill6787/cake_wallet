@@ -248,6 +248,8 @@ class ConnectDevicePageBodyState extends State<ConnectDevicePageBody> {
         return "assets/new-ui/hardware_wallets/device_trezor_safe_5.svg";
       case HardwareWalletDeviceType.trezorSafe7:
         return "assets/new-ui/hardware_wallets/device_trezor_safe_7.svg";
+      case HardwareWalletDeviceType.petrel:
+        return "assets/new-ui/hardware_wallets/device_petrel.svg";
 
       default:
         return "assets/new-ui/hardware_wallets/device_ledger_nano_x.svg";

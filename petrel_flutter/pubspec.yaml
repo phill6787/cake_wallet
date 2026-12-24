@@ -1,0 +1,23 @@
+name: petrel_flutter
+description: Flutter plugin for communicating with Petrel hardware wallets over BLE and USB serial (JSON-RPC).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.petrelwallet.petrel_flutter
+        pluginClass: PetrelFlutterPlugin

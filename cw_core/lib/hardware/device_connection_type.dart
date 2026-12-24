@@ -40,6 +40,13 @@ enum DeviceConnectionType {
           WalletType.polygon,
         ].contains(walletType);
         break;
+      case HardwareWalletType.petrel:
+        isSupported = [
+          WalletType.bitcoin,
+          WalletType.ethereum,
+          WalletType.polygon,
+        ].contains(walletType);
+        break;
       case HardwareWalletType.cupcake:
       case HardwareWalletType.coldcard:
       case HardwareWalletType.seedsigner:

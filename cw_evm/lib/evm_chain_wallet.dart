@@ -39,6 +39,7 @@ import 'package:cw_evm/utils/network_chain_utils.dart';
 import 'package:cw_evm/evm_chain_wallet_addresses.dart';
 import 'package:cw_evm/hardware/evm_chain_bitbox_credentials.dart';
 import 'package:cw_evm/hardware/evm_chain_ledger_credentials.dart';
+import 'package:cw_evm/hardware/evm_chain_petrel_credentials.dart';
 import 'package:cw_evm/hardware/evm_chain_trezor_credentials.dart';
 import 'package:hex/hex.dart';
 import 'package:mobx/mobx.dart';
@@ -409,6 +410,10 @@ abstract class EVMChainWalletBase
         break;
       case HardwareWalletType.trezor:
         _evmChainPrivateKey = EvmTrezorCredentials(walletInfo.address);
+        walletAddresses.address = walletInfo.address;
+        break;
+      case HardwareWalletType.petrel:
+        _evmChainPrivateKey = EvmPetrelCredentials(walletInfo.address);
         walletAddresses.address = walletInfo.address;
         break;
       case HardwareWalletType.cupcake:

@@ -133,6 +133,7 @@ import 'package:ledger_flutter_plus/ledger_flutter_plus.dart' as ledger;
 import 'package:bitbox_flutter/bitbox_flutter.dart' as bitbox;
 import 'package:trezor_connect/trezor_connect.dart' as trezor;
 import 'package:trezor_flutter/trezor_flutter.dart' as trezor;
+import 'package:petrel_flutter/petrel_flutter.dart' as petrel;
 import 'package:blockchain_utils/blockchain_utils.dart';
 import 'package:cw_core/utils/bip39_seed.dart';
 import 'package:collection/collection.dart';
@@ -164,6 +165,7 @@ import 'package:cw_bitcoin/hardware/litecoin_ledger_service.dart';
 import 'package:cw_bitcoin/hardware/bitbox_service.dart';
 import 'package:cw_bitcoin/hardware/litecoin_trezor_service.dart';
 import 'package:cw_bitcoin/hardware/trezor_service.dart';
+import 'package:cw_bitcoin/hardware/petrel_service.dart';
 import 'package:cw_bitcoin/payjoin/payjoin_event_store.dart';
 import 'package:cw_bitcoin/payjoin/storage.dart';
 import 'package:mobx/mobx.dart';
@@ -280,6 +282,7 @@ abstract class Bitcoin {
   HardwareWalletService getLedgerHardwareWalletService(ledger.LedgerConnection connection, bool isBitcoin);
   HardwareWalletService getBitboxHardwareWalletService(bitbox.BitboxConnection manager, bool isBitcoin);
   HardwareWalletService getTrezorHardwareWalletService(trezor.TrezorConnect? connect, trezor.TrezorClient? client, bool isBitcoin);
+  HardwareWalletService getPetrelHardwareWalletService(petrel.PetrelClient client, bool isBitcoin);
   List<Output> updateOutputs(PendingTransaction pendingTransaction, List<Output> outputs);
   bool txIsReceivedSilentPayment(TransactionInfo txInfo);
   bool txIsMweb(TransactionInfo txInfo);
@@ -1423,6 +1426,7 @@ import 'package:cw_core/node.dart';
 import 'package:ledger_flutter_plus/ledger_flutter_plus.dart' as ledger;
 import 'package:bitbox_flutter/bitbox_flutter.dart' as bitbox;
 import 'package:trezor_connect/trezor_connect.dart' as trezor;
+import 'package:petrel_flutter/petrel_flutter.dart' as petrel;
 import 'package:web3dart/web3dart.dart';
 import 'package:cw_core/transaction_direction.dart';
 
@@ -1444,10 +1448,12 @@ import 'package:cw_evm/evm_chain_transaction_priority.dart';
 import 'package:cw_evm/hardware/evm_chain_bitbox_credentials.dart';
 import 'package:cw_evm/hardware/evm_chain_ledger_credentials.dart';
 import 'package:cw_evm/hardware/evm_chain_trezor_credentials.dart';
+import 'package:cw_evm/hardware/evm_chain_petrel_credentials.dart';
 import 'package:cw_evm/evm_chain_wallet.dart';
 import 'package:cw_evm/hardware/evm_chain_bitbox_service.dart';
 import 'package:cw_evm/hardware/evm_chain_ledger_service.dart';
 import 'package:cw_evm/hardware/evm_chain_trezor_service.dart';
+import 'package:cw_evm/hardware/evm_chain_petrel_service.dart';
 import 'package:cw_evm/evm_chain_wallet_service.dart';
 import 'package:cw_evm/evm_chain_wallet_creation_credentials.dart';
 import 'package:cw_evm/utils/evm_chain_utils.dart';
@@ -1577,6 +1583,7 @@ abstract class EVM {
   HardwareWalletService getLedgerHardwareWalletService(ledger.LedgerConnection connection);
   HardwareWalletService getBitboxHardwareWalletService(bitbox.BitboxConnection manager);
   HardwareWalletService getTrezorHardwareWalletService(trezor.TrezorConnect connect);
+  HardwareWalletService getPetrelHardwareWalletService(petrel.PetrelClient client);
   
   // Utility methods
   List<Erc20Token> getDefaultTokensByChainId(int chainId);
