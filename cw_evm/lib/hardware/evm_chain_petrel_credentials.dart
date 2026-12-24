@@ -132,12 +132,7 @@ class EvmPetrelCredentials extends CredentialsWithKnownAddress {
       await client.selectWallet(walletId, hdPath: path);
     }
 
-    final String message;
-    try {
-      message = utf8.decode(payload);
-    } catch (_) {
-      message = String.fromCharCodes(payload);
-    }
+    final message = _decodePayload(payload);
 
     final sigHex = await client.signMessage(message, chainType: _chainTypeEthereum);
     return _hexToBytes(sigHex);
@@ -146,6 +141,14 @@ class EvmPetrelCredentials extends CredentialsWithKnownAddress {
   @override
   Uint8List signPersonalMessageToUint8List(Uint8List payload, {int? chainId}) =>
       throw UnimplementedError("EvmPetrelCredentials.signPersonalMessageToUint8List");
+
+  static String _decodePayload(Uint8List payload) {
+    try {
+      return utf8.decode(payload);
+    } catch (_) {
+      return String.fromCharCodes(payload);
+    }
+  }
 
   /// RLP-decoded fields are minimal big-endian byte strings; encode them as
   /// the 0x-prefixed hex the firmware expects. Empty input means zero.

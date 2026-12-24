@@ -29,6 +29,18 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Extract prebuilt native dependencies
+        run: |
+          IMG=ghcr.io/cake-tech/cake_wallet:android-deps-final-1e0308-latest
+          docker pull "$IMG"
+          docker rm -f temp_extract >/dev/null 2>&1 || true
+          docker create --name temp_extract "$IMG"
+          docker cp temp_extract:/w.top w.top
+          rsync -av w.top/ .
+          rm -rf w.top
+          docker rm temp_extract
+          git checkout -- .
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.41.9'

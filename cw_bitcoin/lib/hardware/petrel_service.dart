@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:bitcoin_base/bitcoin_base.dart';
 import 'package:blockchain_utils/blockchain_utils.dart';
 import 'package:cw_bitcoin/hardware/bitcoin_hardware_wallet_service.dart';
+import 'package:cw_bitcoin/psbt/v0_deserialize.dart';
 import 'package:cw_bitcoin/psbt/v0_finalizer.dart';
 import 'package:cw_bitcoin/utils.dart';
 import 'package:cw_core/hardware/hardware_account_data.dart';
@@ -94,10 +95,8 @@ class BitcoinPetrelService extends HardwareWalletService with BitcoinHardwareWal
 
     final signedPsbt = await client.signPsbt(psbtV0);
 
-    return PsbtV2()
-      ..deserializeV0(base64Decode(signedPsbt))
-      ..finalizeV0()
-      .extract();
+    final transactionRes = PsbtV2()..deserializeV0(base64Decode(signedPsbt))..finalizeV0();
+    return transactionRes.extract();
   }
 
   @override
