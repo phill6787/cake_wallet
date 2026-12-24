@@ -66,11 +66,6 @@ jobs:
       - name: Patch git sources
         run: ./scripts/patch_git_sources.sh
 
-      - name: Prepare path dependencies
-        run: |
-          ./scripts/prepare_torch.sh
-          ./scripts/prepare_reown.sh
-
       - name: "Generate pubspec (minimal coins - bitcoin + ethereum + polygon)"
         run: |
           cp pubspec_description.yaml pubspec.yaml
