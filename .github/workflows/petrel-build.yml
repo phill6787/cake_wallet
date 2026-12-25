@@ -29,6 +29,29 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ hashFiles('pubspec_overrides.yaml', 'pubspec_description.yaml', 'pubspec.yaml', 'tool/configure.dart') }}
+          restore-keys: pub-
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo
+          key: cargo-${{ hashFiles('pubspec_overrides.yaml') }}
+          restore-keys: cargo-
+
+      - name: Cache gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('**/*.gradle*', '**/gradle.properties', '**/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-
+
       - name: Extract prebuilt native dependencies
         run: |
           IMG=ghcr.io/cake-tech/cake_wallet:android-deps-final-1e0308-latest
