@@ -9,6 +9,7 @@ import 'package:cw_bitcoin/psbt/v0_finalizer.dart';
 import 'package:cw_bitcoin/utils.dart';
 import 'package:cw_core/hardware/hardware_account_data.dart';
 import 'package:cw_core/hardware/hardware_wallet_service.dart';
+import 'package:cw_core/utils/zpub.dart';
 import 'package:ledger_bitcoin/psbt.dart';
 import 'package:petrel_flutter/petrel_flutter.dart';
 
@@ -61,7 +62,10 @@ class BitcoinPetrelService extends HardwareWalletService with BitcoinHardwareWal
       await _selectPath(derivationPath);
       final xpubInfo = await client.exportAccountXPub();
       _fingerprintCache[derivationPath] = xpubInfo.fingerprint;
-      final xPub = xpubInfo.xPub;
+      // Firmware serializes m/84' xpubs with zpub magic (0x04b24746);
+      // normalize to standard xpub so Bip32 parsing and Cake's PSBT
+      // builder see the expected version bytes.
+      final xPub = convertAnyToXpub(xpubInfo.xPub);
 
       final hd = Bip32Slip10Secp256k1.fromExtendedKey(xPub).childKey(Bip32KeyIndex(0));
       final address = generateP2WPKHAddress(hd: hd, index: 0, network: BitcoinNetwork.mainnet);
