@@ -305,6 +305,23 @@ class PetrelClient {
     );
   }
 
+  /// Exports account-level xpubs for multiple accounts under a single
+  /// on-device approval. Each entry mirrors the selectWallet params:
+  /// `[walletId, hdPath, passphrase, chainTypeOverride]`.
+  /// Requires firmware with `exportAccountXPubBatch` support.
+  Future<List<PetrelXPubInfo>> exportAccountXPubBatch(
+    List<List<Object?>> accounts,
+  ) async {
+    final r = _arr(await _rpc('exportAccountXPubBatch', accounts));
+    return r.map((e) {
+      final pair = _arr(e);
+      return PetrelXPubInfo(
+        xPub: _str(pair.isNotEmpty ? pair[0] : ''),
+        fingerprint: (pair.length > 1 ? pair[1] as num? : null)?.toInt() ?? 0,
+      );
+    }).toList();
+  }
+
   Future<PetrelWalletInfo> selectWallet(
     int walletId, {
     String? hdPath,

@@ -52,15 +52,37 @@ class BitcoinPetrelService extends HardwareWalletService with BitcoinHardwareWal
     await client.selectWallet(walletId, hdPath: path, chainTypeOverride: chainType);
   }
 
+  /// Selects [path] and exports its account xpub (one device approval).
+  Future<PetrelXPubInfo> _exportXpubForPath(String path) async {
+    await _selectPath(path);
+    final info = await client.exportAccountXPub();
+    _fingerprintCache[path] = info.fingerprint;
+    return info;
+  }
+
   @override
   Future<List<HardwareAccountData>> getAvailableAccounts({int index = 0, int limit = 5}) async {
     final accounts = <HardwareAccountData>[];
     final indexRange = List.generate(limit, (i) => i + index);
+    final paths = [for (final i in indexRange) "m/84'/0'/$i'"];
 
-    for (final i in indexRange) {
-      final derivationPath = "m/84'/0'/$i'";
-      await _selectPath(derivationPath);
-      final xpubInfo = await client.exportAccountXPub();
+    // One device approval for the whole page when the firmware supports
+    // exportAccountXPubBatch; older firmware falls back to per-account calls.
+    List<PetrelXPubInfo>? batch;
+    try {
+      batch = await client.exportAccountXPubBatch(
+        [for (final p in paths) [walletId, p, null, null]],
+      );
+    } on PetrelRpcException {
+      batch = null;
+    }
+
+    for (var idx = 0; idx < indexRange.length; idx++) {
+      final i = indexRange[idx];
+      final derivationPath = paths[idx];
+      final xpubInfo = (batch != null && idx < batch.length)
+          ? batch[idx]
+          : await _exportXpubForPath(derivationPath);
       _fingerprintCache[derivationPath] = xpubInfo.fingerprint;
       // Firmware serializes m/84' xpubs with zpub magic (0x04b24746);
       // normalize to standard xpub so Bip32 parsing and Cake's PSBT
