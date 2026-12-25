@@ -61,8 +61,8 @@ abstract class WalletHardwareRestoreViewModelBase extends WalletCreationVM with 
       _nextIndex += limit;
     } on Exception catch (e) {
       printV(e);
-      error =
-          hardwareWalletVM.interpretErrorCode(e.toString()) ?? S.current.ledger_connection_error;
+      error = hardwareWalletVM.interpretErrorCode(e.toString()) ??
+          '${S.current.ledger_connection_error} ($e)';
     }
 
     isLoadingMoreAccounts = false;
